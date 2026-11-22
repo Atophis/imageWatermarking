@@ -38,13 +38,3 @@ def scatter_pixels(pixel, radius, concentration=0.5, seed=None):
                 scattered.add((cx + dx, cy + dy))
 
     return scattered
-
-
-# Example
-pixel = (100, 100)
-radius = 20
-
-pixels = scatter_pixels(pixel, radius, concentration=0.5)
-
-print(pixels)
-print("Selected pixels:", len(pixels))
