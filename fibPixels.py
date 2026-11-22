@@ -141,12 +141,9 @@ def findFullPixels(w, h):
 
     return pointsCleaned, fib
 
-if __name__== "__main__":
-    width = 300
-    height = 600
-
+def findFinalPixels(width, height):
     pixels, fib = findFullPixels(width, height)
-
+    
     # total number of pixels in each curve is box size + box size from 2 before
     count = 1
     index = 1
@@ -187,6 +184,14 @@ if __name__== "__main__":
         sizeIndex += 1
 
     finalPixels.update(specialPixels)
+
+    return finalPixels
+
+if __name__== "__main__":
+    width = 300
+    height = 600
+
+    finalPixels = findFinalPixels(width, height)
 
     image = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(image)
