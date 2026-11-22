@@ -23,16 +23,17 @@ def findCurvePixels(cx, cy, radius, toggle):
     if not isinstance(radius, int) or radius < 0:
         raise ValueError("radius must be a nonnegative integer")
 
-    points = set()
+    # points = set()
+    points = []
     x, y = radius, 0
     error = 1 - radius
 
     while (x >= y):
         px, py = addPoint(x, y, toggle)
-        points.add((cx + px, cy + py))
+        points.append((cx + px, cy + py))
 
         px, py = addPoint(y, x, toggle)
-        points.add((cx + px, cy + py))
+        points.append((cx + px, cy + py))
 
         y += 1
         if (error < 0):
@@ -41,4 +42,5 @@ def findCurvePixels(cx, cy, radius, toggle):
             x -= 1
             error += 2 * (y - x) + 1
 
-    return sorted(points)
+    # return sorted(points)
+    return points
