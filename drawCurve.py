@@ -2,8 +2,6 @@
 # note: if radius is 0, it will draw a pixel at the center location
 # to draw a proper curve for one fibonacci box, do the size - 1
 
-from PIL import Image, ImageDraw
-
 # change based on toggle
 def addPoint(dx, dy, toggle):
     if toggle == 1:
