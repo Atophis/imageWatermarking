@@ -1,5 +1,7 @@
 from PIL import Image, ImageDraw
 from drawCurve import findCurvePixels
+from findScatteredPixels import scatter_pixels
+import math
 
 # w = width of image in pixels
 # h = height of image in pixels
@@ -85,7 +87,7 @@ def calcPixels(w, h):
 
         pixelList.append(newPixel)
 
-    return(pixelList)
+    return(pixelList, fib)
 
 def calcCenter(w, h):
     # calculate size values for fibonacci
@@ -127,25 +129,69 @@ def calcCenter(w, h):
     return fib, center
 
 def findFullPixels(w, h):
-    points = set()
-    for value in calcPixels(w, h):
+    # points = set()
+    points = []
+    pixelsCalc, fib = calcPixels(w, h)
+    for value in pixelsCalc:
         pixels = findCurvePixels(value[0], value[1], value[2], value[3])
-        points.update(pixels)
+        points.extend(pixels)
 
-    return set(points)
+    # remove duplicate pixels
+    pointsCleaned = list(dict.fromkeys(points))
+
+    return pointsCleaned, fib
 
 if __name__== "__main__":
-    width = 4096
-    height = 2048
+    width = 300
+    height = 600
+
+    pixels, fib = findFullPixels(width, height)
+
+    # total number of pixels in each curve is box size + box size from 2 before
+    count = 1
+    index = 1
+    objectiveList = fib.copy()
+    for i in range(len(fib)):
+        if (i >= 2):
+            objectiveList[i] = fib[i] + fib[i-2]
+
+    # run scattering of pixels for every 4 divisions
+    indexSet = set()
+    for objective in objectiveList:
+        if (index <= len(pixels)):
+            spacing = math.ceil(objective / 6)
+            while (count < objective):
+                count += 1
+                index += 1
+                if (count % spacing == 0):
+                    indexSet.add(index)
+            indexSet.add(index)
+            count = 1
+
+    indexList = list(indexSet)
+    indexList.sort()
+
+    specialPixels = []
+    for index in indexList:
+        specialPixels.append(pixels[index])
+
+
+    finalPixels = set()
+    sizeIndex = 1
+    for pixel in specialPixels:
+        radius = math.ceil((((sizeIndex / 2.5) ** 2) * math.log(sizeIndex)) / 6) - 150
+        if (radius <= 5):
+            radius = 5
+        newPixels = scatter_pixels(pixel, radius, concentration=0.05)
+        finalPixels.update(newPixels)
+        sizeIndex += 1
+
+    finalPixels.update(specialPixels)
 
     image = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(image)
 
-    pixels = findFullPixels(width, height)
-    print(pixels)
-
-
-    for point in pixels:
+    for point in finalPixels:
         draw.point(point, fill="black")
 
     image.show()
